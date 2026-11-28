@@ -10,7 +10,7 @@ import {
   type CheckinOperations,
 } from "./checkins";
 import { REQUEST_TIMEOUT } from "./request";
-import { EMOJI_CHOICES, moveHabit } from "./habit-prefs";
+import { moveHabit } from "./habit-prefs";
 import { policyKey, readTimes, sessionExpired } from "./session-policy";
 import { PASSWORD_POLICY, passwordRules, passwordValid } from "./password";
 import { InstallHelp } from "./InstallHelp";
@@ -26,7 +26,6 @@ import {
 } from "./cloud";
 import {
   businessDate,
-  COLORS,
   completedDates,
   eligible,
   monthDates,
@@ -378,6 +377,10 @@ export default function App() {
   async function mutate(
     rpc: string,
     args: Record<string, string | number | boolean | string[]>,
+    additional?: {
+      rpc: string;
+      args: Record<string, string | number | boolean | string[]>;
+    },
   ) {
     if (
       running.current ||
@@ -397,6 +400,7 @@ export default function App() {
     try {
       writeRevision.current++;
       await writeCloud(rpc, args);
+      if (additional) await writeCloud(additional.rpc, additional.args);
       committed = true;
       writeRevision.current++;
       if (account.current !== owner || accountEpoch.current !== epoch)
@@ -813,65 +817,10 @@ export default function App() {
             {managing && (
               <div className="manage-panel">
                 <h3>管理习惯</h3>
-                <p className="muted">
-                  点击习惯进行编辑；按住左侧拖动手柄直接调整顺序。
-                </p>
+                <p className="muted">点击习惯修改名称或图标；排序请在「今天」打卡页拖动 ☰ 手柄。</p>
                 <div className="manage-list">
                   {active.map((h) => (
-                    <div
-                      className={`manage-item ${draggingId === h.id ? "is-dragging" : ""}`}
-                      key={h.id}
-                      data-manage-id={h.id}
-                      onDragOver={(e) => e.preventDefault()}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        if (draggingHabit.current)
-                          reorder(draggingHabit.current, h.id);
-                        draggingHabit.current = null;
-                        setDraggingId(null);
-                      }}
-                    >
-                      <span
-                        className="manage-drag"
-                        role="button"
-                        tabIndex={0}
-                        draggable={!disabled && !hasOperations}
-                        aria-label={`拖动${h.name}排序`}
-                        onDragStart={() => {
-                          draggingHabit.current = h.id;
-                          setDraggingId(h.id);
-                        }}
-                        onDragEnd={() => {
-                          draggingHabit.current = null;
-                          setDraggingId(null);
-                        }}
-                        onPointerDown={(event) => {
-                          if (event.pointerType === "touch") {
-                            touchHabit.current = h.id;
-                            setDraggingId(h.id);
-                          }
-                        }}
-                        onPointerUp={(event) => {
-                          if (touchHabit.current) {
-                            const target = document
-                              .elementFromPoint(event.clientX, event.clientY)
-                              ?.closest("[data-manage-id]");
-                            if (target instanceof HTMLElement)
-                              reorder(
-                                touchHabit.current,
-                                target.dataset.manageId ?? "",
-                              );
-                            touchHabit.current = null;
-                            setDraggingId(null);
-                          }
-                        }}
-                        onPointerCancel={() => {
-                          touchHabit.current = null;
-                          setDraggingId(null);
-                        }}
-                      >
-                        ☰
-                      </span>
+                    <div className="manage-item" key={h.id}>
                       <button
                         className="manage-pick"
                         onClick={() => {
@@ -997,7 +946,7 @@ export default function App() {
                   <article
                     key={h.id}
                     data-habit-id={h.id}
-                    className={`card color-${h.color} ${checked ? "completed" : ""} ${celebrating[h.id] ? "celebrate-confirmed" : ""}`}
+                    className={`card color-${h.color} ${checked ? "completed" : ""} ${draggingId === h.id ? "is-dragging" : ""} ${celebrating[h.id] ? "celebrate-confirmed" : ""}`}
                     aria-busy={operations[h.id]?.status === "saving"}
                     onDragOver={(event) => event.preventDefault()}
                     onDrop={(event) => {
@@ -1005,8 +954,54 @@ export default function App() {
                       if (draggingHabit.current)
                         reorder(draggingHabit.current, h.id);
                       draggingHabit.current = null;
+                      setDraggingId(null);
                     }}
                   >
+                    <span
+                      className="today-drag"
+                      role="button"
+                      tabIndex={0}
+                      draggable={!disabled && !hasOperations}
+                      aria-label={`拖动${h.name}排序`}
+                      aria-disabled={disabled || hasOperations}
+                      onDragStart={() => {
+                        draggingHabit.current = h.id;
+                        setDraggingId(h.id);
+                      }}
+                      onDragEnd={() => {
+                        draggingHabit.current = null;
+                        setDraggingId(null);
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+                        event.preventDefault();
+                        const index = active.findIndex((item) => item.id === h.id);
+                        const target = active[index + (event.key === "ArrowUp" ? -1 : 1)];
+                        if (target) reorder(h.id, target.id);
+                      }}
+                      onPointerDown={(event) => {
+                        if (event.pointerType === "touch" && !disabled && !hasOperations) {
+                          touchHabit.current = h.id;
+                          setDraggingId(h.id);
+                        }
+                      }}
+                      onPointerUp={(event) => {
+                        if (!touchHabit.current) return;
+                        const target = document
+                          .elementFromPoint(event.clientX, event.clientY)
+                          ?.closest("[data-habit-id]");
+                        if (target instanceof HTMLElement)
+                          reorder(touchHabit.current, target.dataset.habitId ?? "");
+                        touchHabit.current = null;
+                        setDraggingId(null);
+                      }}
+                      onPointerCancel={() => {
+                        touchHabit.current = null;
+                        setDraggingId(null);
+                      }}
+                    >
+                      ☰
+                    </span>
                     <span className="habit-symbol" aria-hidden="true">
                       {h.emoji}
                     </span>
@@ -1138,22 +1133,6 @@ export default function App() {
                   })}
                 </div>
                 <p>点击可用日期打卡或取消。未来和创建前日期不可操作。</p>
-                {selected && !selected.archived_on && (
-                  <button
-                    className="secondary"
-                    disabled={disabled || hasOperations}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          "归档后不能再修改打卡，已有记录会保留。确定归档？",
-                        )
-                      )
-                        void mutate("archive_habit", { p_id: selected.id });
-                    }}
-                  >
-                    归档习惯
-                  </button>
-                )}
               </>
             )}
           </section>
@@ -1162,17 +1141,44 @@ export default function App() {
           <section className="editor" aria-label="习惯编辑">
             <h2>{form.creating ? "创建习惯" : "编辑习惯"}</h2>
             <form
-              onSubmit={(e) => {
-                e.preventDefault();
+              onSubmit={(event) => {
+                event.preventDefault();
                 const submitted = form;
-                void mutate(
-                  submitted.creating ? "create_habit" : "edit_habit",
-                  {
+                if (submitted.creating) {
+                  void mutate("create_habit", {
                     p_id: submitted.id,
                     p_name: submitted.name.trim(),
                     p_color: submitted.color,
-                  },
-                ).then((ok) => {
+                  }).then((ok) => {
+                    if (ok && account.current) setForm(null);
+                  });
+                  return;
+                }
+                const original = snapshot.habits.find((habit) => habit.id === submitted.id);
+                if (!original) return;
+                const nameChanged = submitted.name.trim() !== original.name;
+                const emojiChanged = emojiDraft.trim() !== original.emoji;
+                if (!nameChanged && !emojiChanged) return;
+                const save = nameChanged
+                  ? mutate(
+                      "edit_habit",
+                      {
+                        p_id: submitted.id,
+                        p_name: submitted.name.trim(),
+                        p_color: original.color,
+                      },
+                      emojiChanged
+                        ? {
+                            rpc: "set_habit_emoji",
+                            args: { p_id: submitted.id, p_emoji: emojiDraft.trim() },
+                          }
+                        : undefined,
+                    )
+                  : mutate("set_habit_emoji", {
+                      p_id: submitted.id,
+                      p_emoji: emojiDraft.trim(),
+                    });
+                void save.then((ok) => {
                   if (ok && account.current) setForm(null);
                 });
               }}
@@ -1185,26 +1191,10 @@ export default function App() {
                   maxLength={30}
                   value={form.name}
                   disabled={busy}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  onChange={(event) => setForm({ ...form, name: event.target.value })}
                 />
               </label>
-              <label>
-                颜色
-                <select
-                  value={form.color}
-                  disabled={busy}
-                  onChange={(e) =>
-                    setForm({ ...form, color: Number(e.target.value) })
-                  }
-                >
-                  {COLORS.map((c, i) => (
-                    <option key={c} value={i}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {!form.creating && managing && (
+              {!form.creating && (
                 <label>
                   Emoji（使用手机键盘输入）
                   <input
@@ -1212,52 +1202,52 @@ export default function App() {
                     inputMode="text"
                     maxLength={16}
                     value={emojiDraft}
-                    onChange={(e) => setEmojiDraft(e.target.value)}
+                    disabled={busy}
+                    onChange={(event) => setEmojiDraft(event.target.value)}
                     placeholder="例如 🌞 🏊 🥛"
                   />
-                  <small>仅支持单个 Emoji，云端保存前会检查格式。</small>
+                  <small>支持单个 Emoji，云端保存时会检查格式。</small>
+                </label>
+              )}
+              <div className="row editor-actions">
+                <button
+                  disabled={
+                    disabled ||
+                    hasOperations ||
+                    !form.name.trim() ||
+                    (!form.creating &&
+                      (!emojiDraft.trim() ||
+                        !snapshot.habits.some(
+                          (habit) =>
+                            habit.id === form.id &&
+                            (habit.name !== form.name.trim() ||
+                              habit.emoji !== emojiDraft.trim()),
+                        )))
+                  }
+                >
+                  {form.creating ? "保存习惯" : "保存修改"}
+                </button>
+                {!form.creating && (
                   <button
                     type="button"
                     className="secondary"
-                    disabled={disabled || hasOperations || !emojiDraft.trim()}
-                    onClick={() =>
-                      void mutate("set_habit_emoji", {
-                        p_id: form.id,
-                        p_emoji: emojiDraft.trim(),
-                      })
-                    }
-                  >
-                    保存图标
-                  </button>
-                </label>
-              )}
-              {!form.creating && managing && (
-                <button
-                  type="button"
-                  className="secondary"
-                  disabled={disabled || hasOperations}
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        `归档「${form.name}」？可以在管理习惯中恢复。`,
+                    disabled={disabled || hasOperations}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          `归档「${form.name}」？可以在管理习惯中恢复，历史记录保留。`,
+                        )
                       )
-                    )
-                      void mutate("archive_habit", { p_id: form.id }).then(
-                        (ok) => {
-                          if (ok) setForm(null);
-                        },
-                      );
-                  }}
-                >
-                  归档这个习惯
-                </button>
-              )}
-              <div className="row">
-                <button
-                  disabled={disabled || hasOperations || !form.name.trim()}
-                >
-                  保存习惯
-                </button>
+                        void mutate("archive_habit", { p_id: form.id }).then(
+                          (ok) => {
+                            if (ok) setForm(null);
+                          },
+                        );
+                    }}
+                  >
+                    归档
+                  </button>
+                )}
                 <button
                   type="button"
                   className="secondary"
