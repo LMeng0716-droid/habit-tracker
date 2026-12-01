@@ -101,8 +101,17 @@ export default function App() {
   const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
   const [recovery, setRecovery] = useState(false);
   const [form, setForm] = useState<Form | null>(null);
-  const draggingHabit = useRef<string | null>(null);
-  const touchHabit = useRef<string | null>(null);
+  const habitDrag = useRef<{
+    pointer: number;
+    owner: string;
+    source: string;
+    lastY: number;
+    ids: string[];
+  } | null>(null);
+  const [orderPreview, setOrderPreview] = useState<{
+    owner: string;
+    ids: string[];
+  } | null>(null);
   const [page, setPage] = useState<"today" | "history" | "account">("today");
   const [managing, setManaging] = useState(false);
   const [emojiDraft, setEmojiDraft] = useState("");
@@ -749,19 +758,36 @@ export default function App() {
       />
     );
 
-  const active = [
-    ...(snapshot?.habits.filter((h) => !h.archived_on) ?? []),
-  ].sort((a, b) => a.sort_order - b.sort_order);
-  function reorder(source: string, target: string) {
-    if (!fresh || busy || Object.keys(operations).length) return;
-    const ids = moveHabit(
-      active.map((h) => h.id),
-      active.map((h) => h.id),
-      source,
-      target,
-    );
-    if (ids.some((id, index) => id !== active[index]?.id))
-      void mutate("reorder_habits", { p_ids: ids });
+  const active = snapshot.habits
+    .filter((h) => !h.archived_on)
+    .sort((a, b) => a.sort_order - b.sort_order);
+  const preview =
+    orderPreview?.owner === session.user.id ? orderPreview : null;
+  const previewRanks = new Map(preview?.ids.map((id, index) => [id, index]));
+  const displayedHabits = preview
+    ? [...active].sort(
+        (a, b) =>
+          (previewRanks.get(a.id) ?? Infinity) -
+          (previewRanks.get(b.id) ?? Infinity),
+      )
+    : active;
+
+  function finishHabitDrag(pointer: number, save: boolean) {
+    const drag = habitDrag.current;
+    if (!drag || drag.pointer !== pointer) return;
+    habitDrag.current = null;
+    if (
+      !save ||
+      drag.owner !== account.current ||
+      !drag.ids.some((id, index) => id !== active[index]?.id)
+    ) {
+      setOrderPreview(null);
+      return;
+    }
+    // Keep the visible order in place while the cloud write and readback run.
+    void mutate("reorder_habits", { p_ids: drag.ids }).finally(() => {
+      setOrderPreview((current) => (current?.ids === drag.ids ? null : current));
+    });
   }
   const selected =
     snapshot?.habits.find((h) => h.id === selectedId) ?? snapshot?.habits[0];
@@ -937,7 +963,7 @@ export default function App() {
               创建习惯
             </button>
             <div className="habits">
-              {active.map((h) => {
+              {displayedHabits.map((h) => {
                 const habitDates = completedDates(snapshot, h.id);
                 const checked = habitDates.has(today);
                 const habitStreak = streaks(habitDates, today);
@@ -947,54 +973,74 @@ export default function App() {
                     data-habit-id={h.id}
                     className={`card color-${h.color} ${checked ? "completed" : ""} ${celebrating[h.id] ? "celebrate-confirmed" : ""}`}
                     aria-busy={operations[h.id]?.status === "saving"}
-                    onDragOver={(event) => event.preventDefault()}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      if (draggingHabit.current)
-                        reorder(draggingHabit.current, h.id);
-                      draggingHabit.current = null;
-                    }}
                   >
                     <span
                       className="today-drag-handle"
                       role="button"
                       tabIndex={0}
                       aria-label={"长按拖动" + h.name + "调整顺序"}
-                      draggable={!disabled && !hasOperations}
-                      onDragStart={() => {
-                        draggingHabit.current = h.id;
-                      }}
-                      onDragEnd={() => {
-                        draggingHabit.current = null;
-                      }}
+                      onContextMenu={(event) => event.preventDefault()}
                       onPointerDown={(event) => {
                         if (
-                          event.pointerType === "touch" &&
-                          !disabled &&
-                          !hasOperations
-                        ) {
-                          touchHabit.current = h.id;
-                          event.currentTarget.setPointerCapture(
-                            event.pointerId,
-                          );
-                        }
+                          event.button !== 0 ||
+                          disabled ||
+                          hasOperations ||
+                          habitDrag.current ||
+                          preview
+                        )
+                          return;
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                        habitDrag.current = {
+                          pointer: event.pointerId,
+                          owner: session.user.id,
+                          source: h.id,
+                          lastY: event.clientY,
+                          ids: active.map((habit) => habit.id),
+                        };
                       }}
-                      onPointerUp={(event) => {
-                        if (touchHabit.current) {
-                          const target = document
-                            .elementFromPoint(event.clientX, event.clientY)
-                            ?.closest("[data-habit-id]");
-                          if (target instanceof HTMLElement)
-                            reorder(
-                              touchHabit.current,
-                              target.dataset.habitId ?? "",
-                            );
-                          touchHabit.current = null;
-                        }
+                      onPointerMove={(event) => {
+                        const drag = habitDrag.current;
+                        if (!drag || drag.pointer !== event.pointerId) return;
+                        const direction = Math.sign(event.clientY - drag.lastY);
+                        drag.lastY = event.clientY;
+                        if (!direction) return;
+
+                        const target = document
+                          .elementFromPoint(event.clientX, event.clientY)
+                          ?.closest<HTMLElement>(".habits > [data-habit-id]");
+                        const targetId = target?.dataset.habitId;
+                        if (!target || !targetId || targetId === drag.source)
+                          return;
+
+                        const rect = target.getBoundingClientRect();
+                        const midpoint = rect.top + rect.height / 2;
+                        // Directional midpoint avoids swapping back under a stationary finger.
+                        if (
+                          direction * (event.clientY - midpoint) < 0 ||
+                          direction *
+                            (drag.ids.indexOf(targetId) -
+                              drag.ids.indexOf(drag.source)) <=
+                            0
+                        )
+                          return;
+                        const ids = moveHabit(
+                          drag.ids,
+                          drag.ids,
+                          drag.source,
+                          targetId,
+                        );
+                        drag.ids = ids;
+                        setOrderPreview({ owner: drag.owner, ids });
                       }}
-                      onPointerCancel={() => {
-                        touchHabit.current = null;
-                      }}
+                      onPointerUp={(event) =>
+                        finishHabitDrag(event.pointerId, true)
+                      }
+                      onPointerCancel={(event) =>
+                        finishHabitDrag(event.pointerId, false)
+                      }
+                      onLostPointerCapture={(event) =>
+                        finishHabitDrag(event.pointerId, false)
+                      }
                     >
                       ☰
                     </span>
