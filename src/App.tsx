@@ -116,6 +116,15 @@ export default function App() {
   const [managing, setManaging] = useState(false);
   const [emojiDraft, setEmojiDraft] = useState("");
   const [selectedId, setSelectedId] = useState("");
+  const [historyOrigin, setHistoryOrigin] = useState<"today" | "account">(
+    "today",
+  );
+  function openHabitHistory(id: string, origin: "today" | "account") {
+    setSelectedId(id);
+    setMonth(businessDate().slice(0, 7));
+    setHistoryOrigin(origin);
+    setPage("history");
+  }
   const [month, setMonth] = useState(businessDate().slice(0, 7));
   const account = useRef<string | null>(null);
   const running = useRef(false);
@@ -761,8 +770,7 @@ export default function App() {
   const active = snapshot.habits
     .filter((h) => !h.archived_on)
     .sort((a, b) => a.sort_order - b.sort_order);
-  const preview =
-    orderPreview?.owner === session.user.id ? orderPreview : null;
+  const preview = orderPreview?.owner === session.user.id ? orderPreview : null;
   const previewRanks = new Map(preview?.ids.map((id, index) => [id, index]));
   const displayedHabits = preview
     ? [...active].sort(
@@ -786,7 +794,9 @@ export default function App() {
     }
     // Keep the visible order in place while the cloud write and readback run.
     void mutate("reorder_habits", { p_ids: drag.ids }).finally(() => {
-      setOrderPreview((current) => (current?.ids === drag.ids ? null : current));
+      setOrderPreview((current) =>
+        current?.ids === drag.ids ? null : current,
+      );
     });
   }
   const selected =
@@ -870,9 +880,13 @@ export default function App() {
                       .filter((h) => h.archived_on)
                       .map((h) => (
                         <div className="manage-item" key={h.id}>
-                          <span>
+                          <button
+                            className="secondary"
+                            aria-label={`查看${h.name}的历史`}
+                            onClick={() => openHabitHistory(h.id, "account")}
+                          >
                             {h.emoji} {h.name}
-                          </span>
+                          </button>
                           <button
                             className="secondary"
                             disabled={disabled || hasOperations}
@@ -1048,7 +1062,9 @@ export default function App() {
                       {h.emoji}
                     </span>
                     <div className="habit-main">
-                      <h3>{h.name}</h3>
+                      <h3>
+                        {h.name} <span aria-hidden="true">›</span>
+                      </h3>
                       {celebrating[h.id] && (
                         <span className="card-success" key={celebrating[h.id]}>
                           <StarParticles />
@@ -1074,6 +1090,12 @@ export default function App() {
                       </p>
                     </div>
                     <button
+                      type="button"
+                      className="habit-history-link"
+                      aria-label={`查看${h.name}的历史`}
+                      onClick={() => openHabitHistory(h.id, "today")}
+                    />
+                    <button
                       className="check-button"
                       aria-label={checked ? "取消打卡" : "打卡"}
                       aria-pressed={checked}
@@ -1095,25 +1117,17 @@ export default function App() {
           </section>
         ) : (
           <section>
-            <h2>历史日历</h2>
+            <button
+              className="secondary"
+              onClick={() => setPage(historyOrigin)}
+            >
+              {historyOrigin === "today" ? "‹ 返回今天" : "‹ 返回账号"}
+            </button>
+            <h2>{selected ? `${selected.name} · 打卡历史` : "打卡历史"}</h2>
             {!snapshot.habits.length ? (
               <p>创建习惯后即可查看历史。</p>
             ) : (
               <>
-                <label>
-                  习惯
-                  <select
-                    value={selected?.id ?? ""}
-                    onChange={(e) => setSelectedId(e.target.value)}
-                  >
-                    {snapshot.habits.map((h) => (
-                      <option key={h.id} value={h.id}>
-                        {h.name}
-                        {h.archived_on ? "（已归档）" : ""}
-                      </option>
-                    ))}
-                  </select>
-                </label>
                 <label>
                   月份
                   <input
@@ -1126,6 +1140,7 @@ export default function App() {
                   本月 {stats?.completed}/{stats?.total} 天 · 完成率{" "}
                   {stats?.rate === null ? "暂无统计" : `${stats?.rate}%`}
                 </p>
+                <p>累计打卡 {dates.size} 天</p>
                 <p>
                   {selected?.archived_on ? "归档时连续" : "当前连续"}{" "}
                   {streak.current} 天 · 最长连续 {streak.longest} 天
@@ -1359,7 +1374,6 @@ export default function App() {
         {(
           [
             ["today", "今天"],
-            ["history", "历史"],
             ["account", "账号"],
           ] as const
         ).map(([key, label]) => (

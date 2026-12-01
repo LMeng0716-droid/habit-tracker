@@ -4,8 +4,8 @@
     -apple-system,
     "PingFang SC",
     sans-serif;
-  color: #203c33;
-  background: #f4f7f3;
+  color: #48343d;
+  background: #f8f1f3;
   line-height: 1.5;
   font-synthesis: none;
 }
@@ -29,7 +29,7 @@ select {
 button {
   cursor: pointer;
   border: 0;
-  background: #23634e;
+  background: #825369;
   color: white;
   padding: 10px 16px;
   touch-action: manipulation;
@@ -42,15 +42,15 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #e3aa34;
+  outline: 3px solid #a96783;
   outline-offset: 3px;
 }
 input,
 select {
   width: 100%;
-  border: 1px solid #aac0b5;
+  border: 1px solid #bfa7b2;
   background: white;
-  color: #203c33;
+  color: #48343d;
   padding: 10px;
 }
 label {
@@ -90,7 +90,7 @@ header {
   justify-content: space-between;
   padding: 16px;
   padding-top: calc(16px + env(safe-area-inset-top));
-  border-bottom: 1px solid #dbe5df;
+  border-bottom: 1px solid #e9dce1;
 }
 .row {
   display: flex;
@@ -99,8 +99,8 @@ header {
   margin: 16px 0;
 }
 .secondary {
-  background: #e6eee8;
-  color: #234a3a;
+  background: #efdee5;
+  color: #654355;
 }
 .habits {
   display: grid;
@@ -113,23 +113,23 @@ header {
   gap: 10px;
   background: white;
   border-radius: 14px;
-  border-left: 5px solid #43846a;
+  border-left: 5px solid #a8798d;
   padding: 16px;
 }
 .card h3 {
   overflow-wrap: anywhere;
 }
 .color-1 {
-  border-color: #3c7eaa;
+  border-color: #9696ac;
 }
 .color-2 {
-  border-color: #cc8940;
+  border-color: #bc9986;
 }
 .color-3 {
-  border-color: #9261b3;
+  border-color: #a594b0;
 }
 .color-4 {
-  border-color: #bc617e;
+  border-color: #b87e96;
 }
 .editor {
   margin-top: 24px;
@@ -146,11 +146,11 @@ header {
 .calendar button {
   min-height: 44px;
   padding: 8px 0;
-  background: #e5eee6;
-  color: #203c33;
+  background: #f0e3e8;
+  color: #48343d;
 }
 .calendar .checked {
-  background: #23634e;
+  background: #825369;
   color: white;
 }
 .weekday {
@@ -166,16 +166,16 @@ nav {
   display: flex;
   background: white;
   padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-  border-top: 1px solid #dbe5df;
+  border-top: 1px solid #e9dce1;
   gap: 8px;
 }
 nav button {
   flex: 1;
-  background: #e6eee8;
-  color: #234a3a;
+  background: #efdee5;
+  color: #654355;
 }
 nav button[aria-current="page"] {
-  background: #23634e;
+  background: #825369;
   color: white;
 }
 [role="alert"] {
@@ -244,7 +244,7 @@ button {
   font-size: 14px;
 }
 .password-rules .met {
-  color: #23634e;
+  color: #825369;
 }
 .password-rules .unmet {
   color: #65503f;
@@ -265,15 +265,15 @@ button {
 }
 /* Compact, touch-friendly daily list. */
 :root {
-  background: #f7faf4;
-  color: #263f32;
+  background: #fbf6f8;
+  color: #4d3642;
 }
 header {
   border: 0;
   padding-bottom: 6px;
 }
 .welcome {
-  background: #eaf3e5;
+  background: #f0dfe6;
   border-radius: 20px;
   padding: 14px 16px;
   margin-bottom: 16px;
@@ -288,7 +288,7 @@ header {
 progress {
   width: 100%;
   height: 9px;
-  accent-color: #2f8053;
+  accent-color: #925d76;
 }
 .habits {
   gap: 10px;
@@ -299,8 +299,8 @@ progress {
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border: 1px solid #d9e6d7;
-  border-left: 3px solid #79a88b;
+  border: 1px solid #e8d9e0;
+  border-left: 3px solid #b48a9e;
   border-radius: 18px;
 }
 .card h3 {
@@ -311,7 +311,7 @@ progress {
 .card p {
   margin: 2px 0 0;
   font-size: 13px;
-  color: #526858;
+  color: #725663;
 }
 .habit-symbol {
   font-size: 27px;
@@ -327,12 +327,12 @@ progress {
   border-radius: 50%;
 }
 .completed {
-  background: #edf6e9;
-  border-color: #98bb91;
+  background: #f6e9ee;
+  border-color: #c8a1b3;
 }
 .completed .check-button {
-  background: #d2e8c9;
-  color: #205535;
+  background: #e9cfdc;
+  color: #694255;
   font-size: 22px;
 }
 .habit-actions {
@@ -341,7 +341,7 @@ progress {
 }
 .habit-actions summary {
   padding: 10px 0;
-  color: #526858;
+  color: #725663;
 }
 .habit-actions .row {
   margin: 0;
@@ -349,10 +349,10 @@ progress {
 .empty {
   padding: 20px 10px;
   text-align: center;
-  color: #526858;
+  color: #725663;
 }
 .password-rules .unmet {
-  color: #586457;
+  color: #755f68;
 }
 @media (prefers-reduced-motion: no-preference) {
   .celebrate-confirmed .check-glyph {
@@ -388,7 +388,7 @@ progress {
     max(20px, env(safe-area-inset-right))
     calc(32px + env(safe-area-inset-bottom))
     max(20px, env(safe-area-inset-left));
-  background: #f7faf4;
+  background: #fbf6f8;
 }
 .startup-brand img {
   border-radius: 28px;
@@ -396,7 +396,7 @@ progress {
 }
 .startup-brand p,
 .startup-progress {
-  color: #526858;
+  color: #725663;
 }
 .startup-progress {
   min-height: 88px;
@@ -409,7 +409,7 @@ progress {
   display: block;
   font-size: 24px;
   letter-spacing: 6px;
-  color: #2f8053;
+  color: #925d76;
 }
 .card[aria-busy="true"] {
   border-style: dashed;
@@ -428,12 +428,12 @@ progress {
   left: 50%;
   transform: translateX(-50%);
   width: min(350px, calc(100% - 32px));
-  border: 1px solid #b3cfa2;
+  border: 1px solid #d9b8ca;
   border-radius: 20px;
   padding: 14px 18px;
-  background: #f4fbe9;
-  color: #20462e;
-  box-shadow: 0 6px 24px #29453120;
+  background: #fcf0f6;
+  color: #563648;
+  box-shadow: 0 6px 24px #58324420;
   text-align: center;
 }
 .success-toast.toast-top {
@@ -450,8 +450,8 @@ progress {
   margin-top: 4px;
 }
 .all-celebration {
-  border-color: #b1c889;
-  background: #f9f9db;
+  border-color: #d4adbb;
+  background: #fbf0e9;
 }
 .habit-main {
   position: relative;
@@ -462,8 +462,8 @@ progress {
   margin: 4px 0;
   padding: 4px 9px;
   border-radius: 10px;
-  background: #e7f5d8;
-  color: #235137;
+  background: #f2dfeb;
+  color: #664255;
   font-size: 15px;
   pointer-events: none;
 }
@@ -478,7 +478,7 @@ progress {
   top: 0;
   font-size: 15px;
   font-style: normal;
-  color: #548b45;
+  color: #9a5d7f;
 }
 .card-sparkles i:nth-child(even) {
   color: #b99236;
@@ -493,7 +493,7 @@ progress {
   left: calc(var(--lane) * 1%);
   top: 16%;
   font-style: normal;
-  color: #76a966;
+  color: #b980a0;
   font-size: 21px;
 }
 .confetti-field i:nth-child(even) {
@@ -588,14 +588,14 @@ progress {
   min-height: 44px;
   min-width: 0;
   font-size: 1.2rem;
-  background: #f5f7f3;
-  border: 1px solid #d2dfd4;
+  background: #f8f0f4;
+  border: 1px solid #e3d1db;
   border-radius: 10px;
 }
 .emoji-choices .emoji-choice.chosen {
-  outline: 2px solid #23765b;
+  outline: 2px solid #925d76;
   outline-offset: -2px;
-  background: #e8f2ea;
+  background: #f3e4eb;
 }
 .reorder-actions {
   align-items: center;
@@ -608,7 +608,7 @@ progress {
   align-items: center;
   justify-content: center;
   padding: 10px;
-  border: 1px dashed #729b85;
+  border: 1px dashed #b8829c;
   border-radius: 10px;
   min-height: 44px;
   cursor: grab;
@@ -640,11 +640,11 @@ progress {
 .manage-panel {
   padding: 12px;
   border-radius: 18px;
-  background: #eef4ee;
+  background: #f6ebf0;
   margin: 14px 0;
 }
 .manage-panel .muted {
-  color: #65776a;
+  color: #796370;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -658,13 +658,13 @@ progress {
   align-items: center;
   gap: 10px;
   min-height: 58px;
-  border: 1px solid #d5e4d8;
+  border: 1px solid #e6d4de;
   background: white;
   border-radius: 14px;
   padding: 7px;
 }
 .manage-item.is-dragging {
-  box-shadow: 0 0 0 2px #6aa88e;
+  box-shadow: 0 0 0 2px #b07d99;
   opacity: 0.7;
 }
 .manage-drag {
@@ -674,8 +674,8 @@ progress {
   height: 48px;
   flex: 0 0 48px;
   border-radius: 12px;
-  background: #e8f2eb;
-  color: #2d6550;
+  background: #f0e0e8;
+  color: #774b63;
   font-size: 24px;
   cursor: grab;
   touch-action: none;
@@ -684,7 +684,7 @@ progress {
 }
 .manage-pick {
   background: transparent;
-  color: #203c33;
+  color: #48343d;
   flex: 1;
   text-align: left;
   display: flex;
@@ -714,11 +714,11 @@ progress {
 /* Touch feedback starts immediately while the cloud write is in flight. */
 .card[aria-busy="true"] .check-button {
   animation: tap-pulse 0.28s ease-out both;
-  box-shadow: 0 0 0 5px rgba(35, 99, 78, 0.12);
+  box-shadow: 0 0 0 5px rgba(130, 83, 105, 0.12);
 }
 .card[aria-busy="true"].completed {
-  border-color: #2a8668;
-  background: #f3fbf5;
+  border-color: #a26885;
+  background: #faf0f5;
 }
 @keyframes tap-pulse {
   0% {
@@ -748,8 +748,8 @@ progress {
   min-height: 38px;
   margin: -4px 0 -2px;
   border-radius: 10px;
-  background: #e8f2eb;
-  color: #2d6550;
+  background: #f0e0e8;
+  color: #774b63;
   font-size: 22px;
   cursor: grab;
   touch-action: none;
@@ -758,7 +758,7 @@ progress {
 }
 .today-drag-handle:active {
   cursor: grabbing;
-  background: #dcebe1;
+  background: #e7cddc;
 }
 .editor-actions {
   display: grid;
@@ -785,4 +785,25 @@ progress {
   .editor-actions button {
     font-size: 0.92rem;
   }
+}
+
+/* The history target covers the card, with check-in and drag above it. */
+.habits > .card {
+  position: relative;
+  isolation: isolate;
+}
+.habit-history-link {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border-radius: 18px;
+  background: transparent;
+}
+.habit-history-link:active {
+  background: #8253690a;
+}
+.habits .check-button,
+.habits .today-drag-handle {
+  position: relative;
+  z-index: 1;
 }

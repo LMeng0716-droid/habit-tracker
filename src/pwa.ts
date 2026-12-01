@@ -11,8 +11,8 @@ export function pwaManifest(base: string) {
     start_url: base,
     scope: base,
     display: "standalone",
-    background_color: "#f4f7f3",
-    theme_color: "#23634e",
+    background_color: "#f8f1f3",
+    theme_color: "#825369",
     icons: [
       {
         src: `${base}icons/icon-192.png?v=sprout-2`,

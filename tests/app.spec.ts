@@ -309,7 +309,7 @@ test("login, daily checkin/cancel and logout recovery from cloud", async ({
   ).toBeVisible();
   await page.reload();
   await login(page);
-  await page.getByRole("button", { name: "历史", exact: true }).click();
+  await page.getByRole("button", { name: "查看阅读的历史" }).click();
   await expect(
     page.getByRole("button", { name: "2026-10-09 已打卡" }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -345,8 +345,10 @@ test("create, edit, historical checkin and archive preserves today's completion"
   });
   await expect(updated.locator(".habit-symbol")).toHaveText("🏃");
   await updated.getByRole("button", { name: "打卡", exact: true }).click();
-  await page.getByRole("button", { name: "历史", exact: true }).click();
-  await page.locator("select").first().selectOption({ label: "运动十分钟" });
+  await updated.getByRole("button", { name: "查看运动十分钟的历史" }).click();
+  await expect(
+    page.getByRole("heading", { name: "运动十分钟 · 打卡历史" }),
+  ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "2026-10-11 已打卡" }),
   ).toBeEnabled();
@@ -363,7 +365,7 @@ test("historical dates, denominator and streak", async ({ page }) => {
   await backend(page);
   await page.goto("./");
   await login(page);
-  await page.getByRole("button", { name: "历史", exact: true }).click();
+  await page.getByRole("button", { name: "查看阅读的历史" }).click();
   await expect(page.getByText("当前连续 2 天 · 最长连续 2 天")).toBeVisible();
   await expect(page.getByText("本月 2/11 天 · 完成率 18%")).toBeVisible();
   await page.getByRole("button", { name: "2026-10-08 未打卡" }).click();
